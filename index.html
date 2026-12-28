@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lnW8BMqSJthBwQprs5MYWtNy0fCaJFokrlP5CXrwkZ4='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-VhV04TOXa8D/ax/xCSWMMFzeG4E2HRMcyKCl/MjIQzw='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://abacus.jasoncameron.dev; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
@@ -183,7 +183,7 @@ figcaption{line-height:1.4}
 <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>
 <button>Open</button><p id="msg" role="status"></p></form></main>
 <div id="site" hidden></div>
-<script id="data" type="application/json">{"hint": "Your two plush toys, and what should I become? (three words)", "iter": 1500000, "salt": "QyFEen1ZTIJaZCZItKGJUg==", "iv": "A0aR9Y4ibezU7hIe"}</script>
+<script id="data" type="application/json">{"hint": "Your two plush toys, and what should I become? (three words)", "iter": 1500000, "salt": "jynixzAyajeiLE5gzykKCQ==", "iv": "n7oaSpO1DVK2Ys94"}</script>
 <script src="a.js"></script>
 <script src="b.js"></script>
 <script>
@@ -196,6 +196,7 @@ function stars(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.widt
 const norm=s=>s.normalize('NFC').replace(/[İIı]/g,'i').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w=>w&&w!=='and'&&w!=='ve').sort().join(' ');
 const un=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 let link='';try{link=location.hash.slice(1)||localStorage.getItem('k')||''}catch(e){link=location.hash.slice(1)}
+let mine=link.endsWith('.me');if(mine)link=link.slice(0,-3);try{mine?localStorage.setItem('me','1'):mine=localStorage.getItem('me')==='1'}catch(e){}
 async function unlock(pw){
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(pw)+'|'+link),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:un(P.salt),iterations:P.iter,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -294,6 +295,7 @@ else{
     try{D=await unlock($('pw').value)}catch(e){$('msg').textContent='That’s not it. Try again?';b.disabled=false;$('pw').select();return}
     try{localStorage.setItem('k',link)}catch(e){}
     render(D);
+    fetch(D.cnt.replace('%s',mine?'get':'hit'),{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'}).then(r=>r.status===404?{value:0}:r.ok?r.json():Promise.reject()).then(c=>{const n=+c.value;$('from').after(el('p',{id:'cnt',text:'This page was opened '+n+(n===1?' time':' times')+' ❣️',style:'margin-top:1.4rem;font-size:1.1rem'}))}).catch(()=>{});
     let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>3e5)location.reload()});
     addEventListener('pageshow',e=>{if(e.persisted)location.reload()})});
 }
